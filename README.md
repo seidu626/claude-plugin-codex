@@ -31,9 +31,8 @@ bash install.sh
 
 The installer symlinks:
 
-- `prompts/*.md` → `~/.codex/prompts/`
-- `agents/*.yaml` → `~/.codex/agents/`
-- `skills/<name>/` → `~/.codex/skills/<name>`
+- `prompts/*.md` → `~/.codex/prompts/` (slash commands)
+- `skills/<name>/` → `~/.codex/skills/<name>` (the rescue skill's agent metadata lives at `skills/claude-rescue/agents/openai.yaml` per the codex-security plugin convention)
 
 Set `CLAUDE_PLUGIN_CODEX_ROOT` in your shell rc so the dispatched bash blocks find the companion script:
 
@@ -152,8 +151,8 @@ Override the state root with `CLAUDE_PLUGIN_CODEX_STATE`. Override the claude bi
 │   ├── claude-status.md
 │   ├── claude-result.md
 │   └── claude-cancel.md
-├── agents/
-│   └── claude-rescue.yaml                    — Codex agent (implicit invocation)
+├── .codex-plugin/
+│   └── plugin.json                           — Codex marketplace metadata
 ├── scripts/
 │   ├── claude-companion.mjs                  — single CLI entry
 │   └── lib/
@@ -166,6 +165,9 @@ Override the state root with `CLAUDE_PLUGIN_CODEX_STATE`. Override the claude bi
 │       ├── render.mjs                        — table + report formatting
 │       └── state.mjs                         — state files + job ids + session ids
 ├── skills/
+│   ├── claude-rescue/
+│   │   ├── SKILL.md                          — user-facing rescue skill ($claude-rescue)
+│   │   └── agents/openai.yaml                — Codex agent metadata for implicit invocation
 │   ├── claude-cli-runtime/SKILL.md           — internal helper contract
 │   ├── claude-result-handling/SKILL.md       — output presentation rules
 │   └── claude-prompting/
@@ -216,6 +218,8 @@ Untested. The companion uses `bash` for the background-job supervisor, so a POSI
 **v0.1 — slices 1–8 shipped.** Tests: 25/25 passing.
 
 Mirrored from the openai-codex plugin's surface; the only Codex command not mirrored is the optional `Stop` review-gate hook, which has been deferred because Codex hooks are advisory-only and cannot block a stop the way Claude Code's `Stop` hook can.
+
+Format compliance verified against `~/.codex/prompts/chrome.md` (slash command format: `{{args}}` placeholder, `description:` + `argument-hint:` frontmatter, no `allowed-tools:`) and the `codex-security` plugin (`.codex-plugin/plugin.json` at the plugin root, skills with their agent yaml inside the skill directory).
 
 ## License
 

@@ -1,13 +1,12 @@
 ---
 description: Delegate a task (investigation or implementation) to Claude Code
-argument-hint: "[--background|--wait] [--write|--read-only] [--model x] [--effort low|medium|high|xhigh|max] <what Claude should do>"
-allowed-tools: Bash
+argument-hint: "[--background|--wait] [--write|--read-only] [--resume|--fresh] [--model x] [--effort low|medium|high|xhigh|max] <what Claude should do>"
 ---
 
 Forward the user's rescue request to the companion's `task` subcommand. Return its stdout verbatim — do not paraphrase or wrap.
 
 ```bash
-node "${CLAUDE_PLUGIN_CODEX_ROOT:-$HOME/workspace/tools/claude-plugin-codex}/scripts/claude-companion.mjs" task $ARGUMENTS
+node "${CLAUDE_PLUGIN_CODEX_ROOT:-$HOME/workspace/tools/claude-plugin-codex}/scripts/claude-companion.mjs" task {{args}}
 ```
 
 Operating rules:

@@ -1,0 +1,36 @@
+{
+  "name": "claude-plugin-codex",
+  "version": "0.1.0",
+  "description": "Use Claude Code from inside Codex for code reviews and delegated tasks.",
+  "author": {
+    "name": "claude-plugin-codex contributors"
+  },
+  "repository": "",
+  "license": "MIT",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "code-review",
+    "delegation",
+    "anthropic",
+    "codex"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Claude (from Codex)",
+    "shortDescription": "Delegate code reviews and tasks from Codex to Claude Code.",
+    "longDescription": "Wraps the local Claude Code CLI so Codex users can run reviews, adversarial reviews, and delegated coding tasks against Claude. Mirrors the surface of the openai-codex/codex plugin but in the opposite direction.",
+    "developerName": "claude-plugin-codex contributors",
+    "category": "Engineering",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Review my pending changes with Claude",
+      "Have Claude look at this branch versus main",
+      "Hand this investigation off to Claude",
+      "Ask Claude to fix the failing test"
+    ]
+  }
+}

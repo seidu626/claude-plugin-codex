@@ -2,9 +2,10 @@
 # Install the claude-plugin-codex surface into the local Codex layout.
 #
 # What this does:
-# - symlinks each prompts/*.md       into ~/.codex/prompts/
-# - symlinks each agents/*.yaml      into ~/.codex/agents/
+# - symlinks each prompts/*.md       into ~/.codex/prompts/  (slash commands)
 # - symlinks each skills/<name>/     into ~/.codex/skills/<name>
+#   (skill agent metadata lives at skills/<name>/agents/openai.yaml,
+#    matching the codex-security plugin convention.)
 # - leaves scripts/ in place; prompts dispatch via $CLAUDE_PLUGIN_CODEX_ROOT
 #
 # Idempotent: re-running updates symlinks; existing non-symlink files are
@@ -19,13 +20,12 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 PROMPTS_DIR="$CODEX_HOME/prompts"
-AGENTS_DIR="$CODEX_HOME/agents"
 SKILLS_DIR="$CODEX_HOME/skills"
 
 UNINSTALL=0
 if [[ "${1:-}" == "--uninstall" ]]; then UNINSTALL=1; fi
 
-mkdir -p "$PROMPTS_DIR" "$AGENTS_DIR" "$SKILLS_DIR"
+mkdir -p "$PROMPTS_DIR" "$SKILLS_DIR"
 
 link_one() {
   local src="$1" target="$2" label="$3"
@@ -50,13 +50,7 @@ for src in "$REPO_ROOT"/prompts/*.md; do
   link_one "$src" "$PROMPTS_DIR/$(basename "$src")" "prompt"
 done
 
-# Agents
-for src in "$REPO_ROOT"/agents/*.yaml; do
-  [[ -e "$src" ]] || continue
-  link_one "$src" "$AGENTS_DIR/$(basename "$src")" "agent"
-done
-
-# Skills (each skill is a directory)
+# Skills (each skill is a directory; agent yaml lives inside the skill dir)
 for src in "$REPO_ROOT"/skills/*/; do
   [[ -d "$src" ]] || continue
   src_clean="${src%/}"

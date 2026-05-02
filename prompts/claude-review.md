@@ -1,13 +1,12 @@
 ---
 description: Read-only Claude Code review of the current diff (or branch vs base)
-argument-hint: "[--base <ref>] [--model opus|sonnet|haiku|<id>] [--effort low|medium|high|xhigh|max]"
-allowed-tools: Bash
+argument-hint: "[--base <ref>] [--model opus|sonnet|haiku|<id>] [--effort low|medium|high|xhigh|max] [--background|--wait] [--resume|--fresh]"
 ---
 
 Run a Claude review on the current pending changes via the companion. Forward the user's flags verbatim; do not paraphrase or transform the output.
 
 ```bash
-node "${CLAUDE_PLUGIN_CODEX_ROOT:-$HOME/workspace/tools/claude-plugin-codex}/scripts/claude-companion.mjs" review $ARGUMENTS
+node "${CLAUDE_PLUGIN_CODEX_ROOT:-$HOME/workspace/tools/claude-plugin-codex}/scripts/claude-companion.mjs" review {{args}}
 ```
 
 Operating rules:
