@@ -29,10 +29,14 @@ cd ~/workspace/tools/claude-plugin-codex
 bash install.sh
 ```
 
-The installer symlinks:
+The installer registers this checkout as an enabled local Codex plugin and
+also symlinks the command surface for direct use:
 
 - `prompts/*.md` → `~/.codex/prompts/` (slash commands)
 - `skills/<name>/` → `~/.codex/skills/<name>` (the rescue skill's agent metadata lives at `skills/claude-rescue/agents/openai.yaml` per the codex-security plugin convention)
+- local marketplace entry → `~/.codex/.tmp/local-marketplaces/claude-plugin-codex/`
+- plugin cache entry → `~/.codex/plugins/cache/claude-plugin-codex-local/claude-plugin-codex/<version>/`
+- enabled config entry → `[plugins."claude-plugin-codex@claude-plugin-codex-local"]`
 
 Set `CLAUDE_PLUGIN_CODEX_ROOT` in your shell rc so the dispatched bash blocks find the companion script:
 
