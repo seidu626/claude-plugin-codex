@@ -102,6 +102,8 @@ Default is read-only (Claude runs in plan mode). `--write` allows file edits via
 /claude:result
 ```
 
+> **Foreground bootstrap silence is normal.** In `--print` text mode, claude emits nothing until the final assistant message. On a worktree with a full `CLAUDE.md` / `.agent` harness plus MCP servers, the cold-start gap before first output is realistically 60–120s. The companion prints one stderr banner (`[claude-companion] starting … in foreground …`) before handing stdio to claude so callers (Codex, CI, scripts) can distinguish bootstrap from a wedge. If you cannot tolerate that silent window, use `--background` and poll `/claude:status`.
+
 ### Continue the same Claude thread
 
 ```text

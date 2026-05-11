@@ -112,6 +112,20 @@ function cmdSetup(args) {
   return ready ? 0 : 1;
 }
 
+// Write a one-line liveness notice to stderr before claude takes over the
+// inherited stdio. Without this, callers that wrap us (Codex, CI, scripts)
+// cannot distinguish "claude is bootstrapping" from "claude is wedged",
+// because --print --output-format text emits nothing until the final
+// assistant message. On a worktree with a full CLAUDE.md / .agent harness
+// plus MCP servers, the cold-start gap is realistically 60-120s.
+function printForegroundBanner(kind, cwd) {
+  process.stderr.write(
+    `[claude-companion] starting ${kind} in foreground (cwd: ${cwd}); ` +
+      `first output may take 60-120s on tooled worktrees — ` +
+      `use --background for liveness polling.\n`,
+  );
+}
+
 // Resolve the session continuation choice for a slice that supports
 // --resume / --fresh. Returns { sessionId, resumeId|null, kind: "new"|"resume" }.
 function resolveSession({ flags, repoRoot }) {
@@ -196,6 +210,7 @@ async function cmdReview(args) {
     return 0;
   }
 
+  printForegroundBanner("review", root);
   const { code } = await runForeground(claudeBin, claudeArgs, { cwd: root });
   return code;
 }
@@ -273,6 +288,7 @@ async function cmdAdversarial(args) {
     return 0;
   }
 
+  printForegroundBanner("adversarial-review", root);
   const { code } = await runForeground(claudeBin, claudeArgs, { cwd: root });
   return code;
 }
@@ -372,6 +388,7 @@ async function cmdTask(args) {
     return 0;
   }
 
+  printForegroundBanner(writeMode ? "task-write" : "task-read", root);
   const { code } = await runForeground(claudeBin, claudeArgs, { cwd: root });
   return code;
 }

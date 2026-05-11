@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,6 +57,40 @@ test("task --write maps to bypassPermissions and a write-mode prompt", () => {
   const prompt = parsed.args[parsed.args.length - 1];
   assert.match(prompt, /fix the auth bug/);
   assert.match(prompt, /implementation task/);
+});
+
+test("task foreground prints a stderr liveness banner before exec", () => {
+  const repo = mkdtempSync(join(tmpdir(), "task-fg-"));
+  spawnSync("git", ["init", "-q"], { cwd: repo });
+  const fakeDir = mkdtempSync(join(tmpdir(), "fake-claude-"));
+  const fakePath = join(fakeDir, "claude");
+  writeFileSync(fakePath, "#!/usr/bin/env node\nprocess.exit(0);\n");
+  chmodSync(fakePath, 0o755);
+  const r = runCompanion(
+    ["task", "--write", "do the thing"],
+    { CLAUDE_BIN: fakePath, PATH: `${fakeDir}:${process.env.PATH}` },
+    repo,
+  );
+  assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  assert.match(r.stderr, /\[claude-companion\] starting task-write in foreground/);
+  assert.match(r.stderr, /use --background for liveness polling/);
+});
+
+test("task --background does NOT print the foreground banner", () => {
+  const repo = mkdtempSync(join(tmpdir(), "task-bg-"));
+  spawnSync("git", ["init", "-q"], { cwd: repo });
+  const fakeDir = mkdtempSync(join(tmpdir(), "fake-claude-"));
+  const fakePath = join(fakeDir, "claude");
+  writeFileSync(fakePath, "#!/usr/bin/env node\nprocess.exit(0);\n");
+  chmodSync(fakePath, 0o755);
+  const stateDir = mkdtempSync(join(tmpdir(), "claude-state-"));
+  const r = runCompanion(
+    ["task", "--background", "do the thing"],
+    { CLAUDE_BIN: fakePath, PATH: `${fakeDir}:${process.env.PATH}`, CLAUDE_PLUGIN_CODEX_STATE: stateDir },
+    repo,
+  );
+  assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  assert.doesNotMatch(r.stderr, /\[claude-companion\] starting/);
 });
 
 test("task forwards --model and --effort and a stable session id", () => {
